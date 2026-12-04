@@ -3,4 +3,5 @@ recursive-include convertu classification.json
 
 # include metadata files too
 include README.md
+include CHANGELOG.md
 include LICENSE
