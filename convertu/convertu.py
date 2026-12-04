@@ -1,8 +1,9 @@
 from   os        import path
-from   re        import compile, Pattern, I, M, error as RegexError
+from   re        import compile, Pattern, I, error as RegexError
 from   typing    import Any
 from   importlib import resources
 from   json      import load, dump as save, JSONDecodeError
+from   unicodedata import normalize
 
 class ConvertUError(Exception):
     """
@@ -77,7 +78,9 @@ def cconv(
 ) -> str | list[str] | list[dict]:
     """
     Convert text into a target classification using a JSON mapping, or
-    return mapping/metadata (info/dump modes).
+    return mapping/metadata (info/dump modes). Text is matched as Unicode
+    NFC without outer whitespace; text that matches nothing is returned as
+    is.
 
     Parameters
     ----------
@@ -104,7 +107,11 @@ def cconv(
 
     text : str | list[str]
         One string or a list of strings to convert. A single string input
-        yields a single string output; a list yields a list.
+        yields a single string output; a list yields a list. Each string is
+        matched in Unicode normalization form C (NFC) and without leading or
+        trailing whitespace (the characters `str.strip()` removes); the
+        regular expressions are case-insensitive and the first entry that
+        matches wins.
 
     Returns
     -------
@@ -112,7 +119,8 @@ def cconv(
         - If `info=True`: list of metadata/sources dicts.
         - If `dump=True`: list of mapping dicts (no metadata/sources).
         - Otherwise: converted string(s). If no match is found, the original
-          value is returned. If `text` is None, returns an empty list.
+          value is returned unchanged (not normalized or trimmed). If `text`
+          is None, returns an empty list.
     """
     # retrieve the metadata/sources and classification
     if data is not None:                               # read from the argument
@@ -177,17 +185,20 @@ def cconv(
         p = r.get('regex')
         if  to in r and isinstance(p, str) and p:
             try:
-                compiled.append((compile(p, I | M), r))
+                compiled.append((compile(p, I), r))
             except RegexError:
                 continue
     if  items and not compiled:
         return text if single_input else items
 
-    # convert compiled
+    # convert compiled: match Unicode NFC (e + U+0301 as U+00E9) without
+    # outer whitespace, as Stata's pyconvertu and cconv do, and keep s for
+    # the unmatched case
     def convert_one(s: str) -> str:
         s = str(s)
+        t = normalize('NFC', s).strip()                # NFC, trimmed
         for p, r in compiled:
-            if  p.search(s):
+            if  p.search(t):
                 val = r.get(to)
                 return s if val is None else val       # return converted text
         return s                                       # return original  text
