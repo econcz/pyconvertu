@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [1.2.0] – 2026-12-04
 
-Version 1.2.0 brings `cconv()` in line with the Stata commands `pyconvertu` 1.4.2 and `cconv` 1.1.3 and ships their default classification. The preparation of version 1.2.0 — code changes, tests, and documentation — was assisted by Claude (Anthropic), an AI assistant.
+Version 1.2.0 brings `cconv()` in line with the Stata commands `pyconvertu` 1.4.2 and `cconv` 1.1.2 and ships their default classification. The preparation of version 1.2.0 — code changes, tests, and documentation — was assisted by Claude (Anthropic), an AI assistant.
 
 ### Changed
 
