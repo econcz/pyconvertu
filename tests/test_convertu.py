@@ -15,8 +15,8 @@ from convertu.convertu import _default_json_path
 
 # the bundled classification: the ISO 3166-1 list (alpha-2, alpha-3, and
 # three-digit numeric codes, names in Russian, Czech, Chinese, English, and
-# French), the same file as the default dictionary of Stata's pyconvertu 1.4.2
-# and cconv 1.1.2; Kosovo has no numeric code (an empty isoN). The regular
+# French), the same file as the default dictionary of Stata's pyconvertu 1.4.4
+# and cconv 1.1.4; Kosovo has no numeric code (an empty isoN). The regular
 # expressions recognize the codes and the English and French names (FIELDS);
 # the Czech, Russian, and Chinese names are output fields only
 
@@ -59,7 +59,7 @@ BAD     = {
 WRAP    = [{"metadata": {"out": "a value"}}, {"sources": SRC}]
 ROOT    = Path(__file__).resolve().parents[1]
 POSIX   = os.name != "nt"                            # permission bits, folders
-ADMIN   = hasattr(os, "geteuid") and os.geteuid() == 0  # writes read-only files
+ADMIN   = hasattr(os, "geteuid") and os.geteuid() == 0  # root can write
 
 
 def _cli(*args, stdin=b"", env=None):
@@ -102,7 +102,8 @@ def test_codes_and_names_convert_to_their_own_entry(to):
 @pytest.mark.parametrize("form", ["NFD", "NFKD"])
 def test_decomposed_input_is_matched_as_nfc(form):
     items = [(unicodedata.normalize(form, s), r) for s, r in INPUTS
-             if unicodedata.normalize(form, s) == unicodedata.normalize("NFD", s)]
+             if unicodedata.normalize(form, s) ==
+             unicodedata.normalize("NFD", s)]
     assert sum(s != unicodedata.normalize("NFC", s) for s, _ in items) > 100
     assert cconv(to="iso3", text=[s for s, _ in items]) == \
            [r["iso3"] for _, r in items]
@@ -224,7 +225,8 @@ def test_failed_write_leaves_an_existing_file_unchanged(tmp_path):
     before = dest.read_bytes()
     loop = []
     loop.append(loop)
-    for value, reason in [({42}, "Object of type set is not JSON serializable"),
+    for value, reason in [({42}, "Object of type set is not JSON "
+                                 "serializable"),
                           ("\ud800", "surrogates not allowed"),
                           (loop,  "Circular reference detected")]:
         bad = [{"regex": "a", "out": value}] + WRAP
@@ -608,7 +610,7 @@ def test_permission_bits_are_kept(tmp_path):
     assert not [p for p in os.listdir(tmp_path) if p.endswith(".tmp")]
 
 
-@pytest.mark.skipif(not POSIX, reason="Windows resolves `..` in a path as text")
+@pytest.mark.skipif(not POSIX, reason="Windows resolves `..` as text")
 def test_a_link_the_os_cannot_follow_is_refused(tmp_path):
     # a link is followed one hop at a time with its text as written (no
     # realpath): `absent/..` with no folder `absent` and a final "/" are
@@ -939,3 +941,19 @@ def test_to_text_and_flags():
         with pytest.raises(ConvertUError,
                            match=f"`{name}` must be true or false"):
             cconv(**{name: "yes"})
+
+
+def test_dotted_initials_and_ordered_matches():
+    cities = [
+        {"regex": "^(?-i:İ)stanbul$", "label": "dotted"},
+        {"regex": "^istanbul$", "label": "other"},
+        {"metadata": {"label": "Initial"}},
+        {"sources": ["Example"]},
+    ]
+    names = ["İstanbul", "Istanbul", "istanbul", "ıstanbul", "I\u0307stanbul"]
+    assert cconv(data=cities, to="label", text=names) == [
+        "dotted", "other", "other", "other", "dotted"
+    ]
+    assert cconv(to="iso3", text=["Guinea-Bİssau", "Guinea", "İstanbul"]) == [
+        "GNB", "GIN", "İstanbul"
+    ]

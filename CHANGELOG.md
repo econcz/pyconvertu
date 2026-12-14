@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.2] – 2026-12-14
+
+The new example shows how to distinguish `İstanbul` from `Istanbul` with an ordered pair of rules. Regression tests cover the four initials, decomposed text, and the precedence of Guinea-Bissau over Guinea. The package still uses Python's `re` module. This release adds version-specific installation instructions and updates the comparison with the other five implementations.
+
 ## [1.2.0] – 2026-12-04
 
 Version 1.2.0 brings `cconv()` in line with the Stata commands `pyconvertu` 1.4.2 and `cconv` 1.1.2 and ships their default classification. The preparation of version 1.2.0 — code changes, tests, and documentation — was assisted by Claude (Anthropic), an AI assistant.

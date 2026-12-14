@@ -278,7 +278,7 @@ def check_classification(x: list[dict] | dict) -> bool:
 
 def cconv(
     data: list | dict | None = None,  json_file: str             | None = None,
-    info: bool               = False, dump:      bool                   = False,
+    info: bool               = False, dump:      bool                  = False,
     to:   str                = '',    text:      str | list[str] | None = None,
     *args, **kwargs
 ) -> Any:

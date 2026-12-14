@@ -4,7 +4,7 @@
 
 Every input is matched in Unicode normalization form C (NFC) and without leading or trailing whitespace; the first record whose regular expression matches wins, and an input that matches nothing is returned unchanged (see [How Matching Works](#how-matching-works) and [Limitations](#limitations)).
 
-Version 1.2.0 of pyconvertu corresponds to version 1.2.0 of the R package [rconvertu](https://cran.r-project.org/package=rconvertu), version 1.0.0 of the Julia package `ConvertU.jl`, version 1.0.0 of the MATLAB package `mconvertu`, and Stata's [`pyconvertu`](https://github.com/econcz/stata-pyconvertu) 1.4.2 and [`cconv`](https://github.com/econcz/stata-cconv) 1.1.2: all six share the bundled classification and give the same results on its codes and English and French names (see [Correspondence with Other Versions](#correspondence-with-other-versions)). Changes between versions are listed in [CHANGELOG.md](https://github.com/econcz/pyconvertu/blob/main/CHANGELOG.md).
+Version 1.2.2 of pyconvertu corresponds to version 1.2.2 of the R package [rconvertu](https://github.com/econcz/rconvertu), version 1.0.2 of the Julia package `ConvertU.jl`, version 1.1.2 of the MATLAB package `mconvertu`, and Stata's [`pyconvertu`](https://github.com/econcz/stata-pyconvertu) 1.4.4 and [`cconv`](https://github.com/econcz/stata-cconv) 1.1.4: all six share the bundled classification and give the same results on its codes and English and French names (see [Correspondence with Other Versions](#correspondence-with-other-versions)). Changes between versions are listed in [CHANGELOG.md](https://github.com/econcz/pyconvertu/blob/main/CHANGELOG.md).
 
 ## Contents
 
@@ -24,19 +24,21 @@ Version 1.2.0 of pyconvertu corresponds to version 1.2.0 of the R package [rconv
 - [Warnings and Troubleshooting](#warnings-and-troubleshooting)
 - [Limitations](#limitations)
 - [Correspondence with Other Versions](#correspondence-with-other-versions)
-- [What's New in 1.2.0](#whats-new-in-120)
+- [What's New in 1.2.2](#whats-new-in-122)
 - [Citing](#citing)
 - [Acknowledgments](#acknowledgments) · [License](#license)
 
 ## Installation
 
 ```bash
-pip install pyconvertu
+python -m pip install git+https://github.com/econcz/pyconvertu.git@v1.2.2
 ```
 
-The package requires Python ≥ 3.10 and has no dependencies; the examples below were run with Python 3.14. It installs the module `convertu` and the command `cconv`.
+Alternatively, run `conda install -c ilyabolotov pyconvertu=1.2.2`. The version on PyPI may differ from this GitHub release.
 
-The tests and the docstring examples run with pytest from a copy of the repository (they were run with Python 3.14 on macOS arm64):
+The package requires Python ≥ 3.10 and has no dependencies; the examples below were run with Python 3.12. It installs the module `convertu` and the command `cconv`.
+
+The tests and the docstring examples run with pytest from a copy of the repository (they were run with Python 3.12 on macOS arm64):
 
 ```bash
 python -m pytest --doctest-modules convertu tests
@@ -139,7 +141,7 @@ A classification is a JSON array of records, each with a `regex` and any other f
 
 ## Examples
 
-Each example below is self-contained; the output shown was produced by running it with pyconvertu 1.2.0 (Python 3.14, macOS arm64). The same examples, with the same results, are in the READMEs of rconvertu, ConvertU.jl, and mconvertu and, as Stata commands, in the help files of `pyconvertu` and `cconv`.
+Each example below is self-contained; the output shown was produced by running it with pyconvertu 1.2.2 (Python 3.12, macOS arm64). The same examples, with the same results, are in the READMEs of rconvertu, ConvertU.jl, and mconvertu and, as Stata commands, in the help files of `pyconvertu` and `cconv`.
 
 ### 1. Names and Codes to ISO 3166-1 Codes
 
@@ -276,6 +278,27 @@ Output:
 ```text
 ['Europe', 'Asia', 'Atlantis']
 ['CZE', 'CZE']
+```
+
+The country file has no city rule. In a custom file, `^istanbul$` matches all four initials. To give `İstanbul` its own label, put the case-sensitive exception first. NFC turns `I` followed by U+0307 into `İ`, but `i` followed by U+0307 remains two characters.
+
+```python
+from convertu import cconv
+
+cities = [
+    {"regex": "^(?-i:İ)stanbul$", "label": "dotted"},
+    {"regex": "^istanbul$", "label": "other"},
+    {"metadata": {"label": "Initial"}},
+    {"sources": ["Example"]},
+]
+names = ["İstanbul", "Istanbul", "istanbul", "ıstanbul"]
+print(cconv(data=cities, to="label", text=names))
+```
+
+Output:
+
+```text
+['dotted', 'other', 'other', 'other']
 ```
 
 ### 6. Writing and Reading a Classification File: `json_file`
@@ -546,7 +569,7 @@ The command `cconv` prints no traceback: an error ends it with one line on the s
 
 ## Correspondence with Other Versions
 
-| Feature | Python (pyconvertu 1.2.0) | R (rconvertu 1.2.0) | Julia (ConvertU.jl 1.0.0) | MATLAB (mconvertu 1.0.0) | Stata (`pyconvertu` 1.4.2 / `cconv` 1.1.2) |
+| Feature | Python (pyconvertu 1.2.2) | R (rconvertu 1.2.2) | Julia (ConvertU.jl 1.0.2) | MATLAB (mconvertu 1.1.2) | Stata (`pyconvertu` 1.4.4 / `cconv` 1.1.4) |
 |---|---|---|---|---|---|
 | convert | `cconv(to=, text=)` | `cconv(to =, text =)` | `cconv(to =, text =)` | `convertu.cconv('to', …, 'text', …)` | `pyconvertu var, to() generate()` / `replace` / `print` (`cconv` alike) |
 | metadata and sources | `info=True` | `info = TRUE` | `info = true` | `'info', true` | `__info` |
@@ -559,7 +582,11 @@ The command `cconv` prints no traceback: an error ends it with one line on the s
 
 All versions match the NFC form of the input without outer whitespace, case-insensitively, and without a multiline flag; they take the first matching record (a zero-width match counts) and return unmatched text unchanged. They give the same results on every code and English and French name of the bundled classification, converted into each of the eight fields, in NFC, NFD, and padded form, and on unmatched text; other inputs and classifications can meet the dialect differences listed under Limitations. The currency and language classifications shipped with Stata's `pyconvertu` (`iso4217-2026_all.json` and `iso0639-2_all.json`) can be read by every version with `json_file`. The Python, R, Julia, and MATLAB versions also share the rules for `data` (those of `check_classification()`, with the same messages up to the name of the type), for files (UTF-8 only; `NaN` and `Infinity`, which are not JSON, are refused when reading and writing; a key repeated in a record keeps its last value; elements that are not objects are left out of a written file; a failed write leaves an existing file unchanged), for `to` (a non-empty string), and for missing values in `text` (kept), and their writers reproduce the bundled classification files byte for byte. In Stata, an empty string is the missing value of a string variable, and both commands leave it unchanged. They differ in how numbers are kept: pyconvertu and mconvertu return a field value as stored (a JSON number as a number), rconvertu and ConvertU.jl as text, and the writers may spell the same number differently (e.g., `1e-08` in Python, `1.0e-8` in Julia).
 
-## What's New in 1.2.0
+## What's New in 1.2.2
+
+The new example shows how to distinguish `İstanbul` from `Istanbul` with an ordered pair of rules. Regression tests cover the four initials, decomposed text, and the precedence of Guinea-Bissau over Guinea. The package still uses Python's `re` module. This release adds version-specific installation instructions and updates the comparison with the other five implementations.
+
+### Changes in 1.2.0
 
 Version 1.2.0 brings `cconv()` in line with Stata's `pyconvertu` 1.4.2 and `cconv` 1.1.2 and ships their default classification; the full list of changes is in [CHANGELOG.md](https://github.com/econcz/pyconvertu/blob/main/CHANGELOG.md).
 
@@ -574,13 +601,13 @@ Version 1.2.0 brings `cconv()` in line with Stata's `pyconvertu` 1.4.2 and `ccon
 
 If you use pyconvertu in your work, please cite the version of the package you used:
 
-pyconvertu, version 1.2.0: From/to Classification Converter [Python package]. [https://github.com/econcz/pyconvertu](https://github.com/econcz/pyconvertu)
+pyconvertu, version 1.2.2: From/to Classification Converter [Python package]. [https://github.com/econcz/pyconvertu](https://github.com/econcz/pyconvertu)
 
 ```bibtex
 @manual{pyconvertu,
   title   = {pyconvertu: From/to Classification Converter},
   author  = {Bolotov, I.},
-  note    = {Python package version 1.2.0},
+  note    = {Python package version 1.2.2},
   url     = {https://github.com/econcz/pyconvertu}
 }
 ```
@@ -588,6 +615,8 @@ pyconvertu, version 1.2.0: From/to Classification Converter [Python package]. [h
 ## Acknowledgments
 
 The preparation of version 1.2.0 — code changes, tests, and documentation — was assisted by Claude (Anthropic), an AI assistant.
+
+OpenAI ChatGPT assisted with testing, cross-language comparisons, and documentation for version 1.2.2.
 
 ## License
 

@@ -33,12 +33,12 @@ class ConvertUError(Exception):
                        code:    int | str | None = None):
         self.message = message
         self.code    = code
-        full_message = f"{message} (Code: {code})" if code is not None         \
+        full_message = f"{message} (Code: {code})" if code is not None        \
                                                    else message
         super().__init__(full_message)
 
     def __str__(self) -> str:
-        return self.message if self.code is None                               \
+        return self.message if self.code is None                              \
                             else f"{self.message} [Code: {self.code}]"
 
     def as_dict(self) -> dict:
