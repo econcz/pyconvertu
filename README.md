@@ -4,7 +4,7 @@
 
 Every input is matched in Unicode normalization form C (NFC) and without leading or trailing whitespace; the first record whose regular expression matches wins, and an input that matches nothing is returned unchanged (see [How Matching Works](#how-matching-works) and [Limitations](#limitations)).
 
-Version 1.2.2 of pyconvertu corresponds to version 1.2.2 of the R package [rconvertu](https://github.com/econcz/rconvertu), version 1.0.2 of the Julia package `ConvertU.jl`, version 1.1.2 of the MATLAB package `mconvertu`, and Stata's [`pyconvertu`](https://github.com/econcz/stata-pyconvertu) 1.4.4 and [`cconv`](https://github.com/econcz/stata-cconv) 1.1.4: all six share the bundled classification and give the same results on its codes and English and French names (see [Correspondence with Other Versions](#correspondence-with-other-versions)). Changes between versions are listed in [CHANGELOG.md](https://github.com/econcz/pyconvertu/blob/main/CHANGELOG.md).
+Version 1.2.4 of pyconvertu corresponds to version 1.2.4 of the R package [rconvertu](https://github.com/econcz/rconvertu), version 1.0.4 of the Julia package `ConvertU.jl`, version 1.1.4 of the MATLAB package `mconvertu`, and Stata's [`pyconvertu`](https://github.com/econcz/stata-pyconvertu) 1.4.6 and [`cconv`](https://github.com/econcz/stata-cconv) 1.1.6: all six share the bundled classification and give the same results on its codes and English and French names (see [Correspondence with Other Versions](#correspondence-with-other-versions)). Changes between versions are listed in [CHANGELOG.md](https://github.com/econcz/pyconvertu/blob/main/CHANGELOG.md).
 
 ## Contents
 
@@ -24,17 +24,17 @@ Version 1.2.2 of pyconvertu corresponds to version 1.2.2 of the R package [rconv
 - [Warnings and Troubleshooting](#warnings-and-troubleshooting)
 - [Limitations](#limitations)
 - [Correspondence with Other Versions](#correspondence-with-other-versions)
-- [What's New in 1.2.2](#whats-new-in-122)
+- [What's New in 1.2.4](#whats-new-in-124)
 - [Citing](#citing)
 - [Acknowledgments](#acknowledgments) · [License](#license)
 
 ## Installation
 
 ```bash
-python -m pip install git+https://github.com/econcz/pyconvertu.git@v1.2.2
+python -m pip install git+https://github.com/econcz/pyconvertu.git@v1.2.4
 ```
 
-Alternatively, run `conda install -c ilyabolotov pyconvertu=1.2.2`. The version on PyPI may differ from this GitHub release.
+Alternatively, run `conda install -c ilyabolotov pyconvertu=1.2.4`. The version on PyPI may differ from this GitHub release.
 
 The package requires Python ≥ 3.10 and has no dependencies; the examples below were run with Python 3.12. It installs the module `convertu` and the command `cconv`.
 
@@ -102,7 +102,7 @@ Three properties matter most in practice:
 | `name_ru` | Russian short name, e.g., `"Афганистан"` | no |
 | `name_zh` | Chinese short name, e.g., `"阿富汗"` | no |
 
-The regular expressions take the English and French names (with common variants such as *Ivory Coast*, *Burma*, or *Holland*) and the three codes. The Czech, Russian, and Chinese names are output fields: a Russian or Chinese name is returned unchanged, and a Czech name is matched only where a pattern also matches its spelling (141 of 250, each to its own record, e.g., *Japonsko* through the pattern for *Japon*). The metadata describe the fields, and the seven sources are listed by `info` ([Example 4](#4-metadata-and-records-info-and-dump)).
+The regular expressions take the English and French names (with common variants such as *Ivory Coast*, *Burma*, or *Holland*) and the three codes. The Czech, Russian, and Chinese names are output fields: a Russian or Chinese name is returned unchanged, and a Czech name is matched only where a pattern also matches its spelling (142 of 250, each to its own record, e.g., *Japonsko* through the pattern for *Japon*). The metadata describe the fields, and the seven sources are listed by `info` ([Example 4](#4-metadata-and-records-info-and-dump)).
 
 ### The Classification Format
 
@@ -141,7 +141,7 @@ A classification is a JSON array of records, each with a `regex` and any other f
 
 ## Examples
 
-Each example below is self-contained; the output shown was produced by running it with pyconvertu 1.2.2 (Python 3.12, macOS arm64). The same examples, with the same results, are in the READMEs of rconvertu, ConvertU.jl, and mconvertu and, as Stata commands, in the help files of `pyconvertu` and `cconv`.
+Each example below is self-contained; the output shown was produced by running it with pyconvertu 1.2.4 (Python 3.12, macOS arm64). The same examples, with the same results, are in the READMEs of rconvertu, ConvertU.jl, and mconvertu and, as Stata commands, in the help files of `pyconvertu` and `cconv`.
 
 ### 1. Names and Codes to ISO 3166-1 Codes
 
@@ -569,7 +569,7 @@ The command `cconv` prints no traceback: an error ends it with one line on the s
 
 ## Correspondence with Other Versions
 
-| Feature | Python (pyconvertu 1.2.2) | R (rconvertu 1.2.2) | Julia (ConvertU.jl 1.0.2) | MATLAB (mconvertu 1.1.2) | Stata (`pyconvertu` 1.4.4 / `cconv` 1.1.4) |
+| Feature | Python (pyconvertu 1.2.4) | R (rconvertu 1.2.4) | Julia (ConvertU.jl 1.0.4) | MATLAB (mconvertu 1.1.4) | Stata (`pyconvertu` 1.4.6 / `cconv` 1.1.6) |
 |---|---|---|---|---|---|
 | convert | `cconv(to=, text=)` | `cconv(to =, text =)` | `cconv(to =, text =)` | `convertu.cconv('to', …, 'text', …)` | `pyconvertu var, to() generate()` / `replace` / `print` (`cconv` alike) |
 | metadata and sources | `info=True` | `info = TRUE` | `info = true` | `'info', true` | `__info` |
@@ -582,7 +582,13 @@ The command `cconv` prints no traceback: an error ends it with one line on the s
 
 All versions match the NFC form of the input without outer whitespace, case-insensitively, and without a multiline flag; they take the first matching record (a zero-width match counts) and return unmatched text unchanged. They give the same results on every code and English and French name of the bundled classification, converted into each of the eight fields, in NFC, NFD, and padded form, and on unmatched text; other inputs and classifications can meet the dialect differences listed under Limitations. The currency and language classifications shipped with Stata's `pyconvertu` (`iso4217-2026_all.json` and `iso0639-2_all.json`) can be read by every version with `json_file`. The Python, R, Julia, and MATLAB versions also share the rules for `data` (those of `check_classification()`, with the same messages up to the name of the type), for files (UTF-8 only; `NaN` and `Infinity`, which are not JSON, are refused when reading and writing; a key repeated in a record keeps its last value; elements that are not objects are left out of a written file; a failed write leaves an existing file unchanged), for `to` (a non-empty string), and for missing values in `text` (kept), and their writers reproduce the bundled classification files byte for byte. In Stata, an empty string is the missing value of a string variable, and both commands leave it unchanged. They differ in how numbers are kept: pyconvertu and mconvertu return a field value as stored (a JSON number as a number), rconvertu and ConvertU.jl as text, and the writers may spell the same number differently (e.g., `1e-08` in Python, `1.0e-8` in Julia).
 
-## What's New in 1.2.2
+## What's New in 1.2.4
+
+Six long country names used by the International Monetary Fund now get their own codes: *Mauritania, Islamic Republic of* gives `MRT` (before: `AUS`), *Palau, Republic of* gives `PLW` (before: `AUS`), *Nauru, Republic of* gives `NRU` (before: `AUS`), *Equatorial Guinea, Republic of* gives `GNQ` (before: `GNB`), *Liechtenstein, Principality of* gives `LIE` (before: `LTU`), and *Aruba, Kingdom of the Netherlands* gives `ABW` (before: `NLD`). The regional aggregate *Sub-Saharan Africa (excluding high income)* is returned unchanged instead of giving `ESH`.
+
+The regular expressions of Australia, Guinea-Bissau, Lithuania, the Netherlands, the United Kingdom, and Western Sahara are narrower; the other 244, and all codes and names, are the same. Every code and every English and French name still gives its own record, and the Czech name *Západní Sahara* is now recognized as well. Common spellings in other languages, e.g., *Litauen*, *Austràlia*, or *Sahara Zachodnia*, are still recognized; only a few rare ones that matched by chance, e.g., *Lithwania*, are returned unchanged.
+
+### Changes in 1.2.2
 
 The new example shows how to distinguish `İstanbul` from `Istanbul` with an ordered pair of rules. Regression tests cover the four initials, decomposed text, and the precedence of Guinea-Bissau over Guinea. The package still uses Python's `re` module. This release adds version-specific installation instructions and updates the comparison with the other five implementations.
 
@@ -601,13 +607,13 @@ Version 1.2.0 brings `cconv()` in line with Stata's `pyconvertu` 1.4.2 and `ccon
 
 If you use pyconvertu in your work, please cite the version of the package you used:
 
-pyconvertu, version 1.2.2: From/to Classification Converter [Python package]. [https://github.com/econcz/pyconvertu](https://github.com/econcz/pyconvertu)
+pyconvertu, version 1.2.4: From/to Classification Converter [Python package]. [https://github.com/econcz/pyconvertu](https://github.com/econcz/pyconvertu)
 
 ```bibtex
 @manual{pyconvertu,
   title   = {pyconvertu: From/to Classification Converter},
   author  = {Bolotov, I.},
-  note    = {Python package version 1.2.2},
+  note    = {Python package version 1.2.4},
   url     = {https://github.com/econcz/pyconvertu}
 }
 ```

@@ -165,6 +165,17 @@
     "name_fr": "Wallis-et-Futuna"
   },
   {
+    "regex": "^((.*\\W)?y?u(n\\S*|td)?\\.?\\s*king\\Som.*|.*royaume.uni.*|\\s*(u\\.?\\s?k|g\\.?\\s?b)\\.?\\s*|.*great\\s*brit.*|.*grande?.?bretagn.*|(.*\\W)?britain(\\W.*)?|(?!.*(new\\W+england|nouvelle\\W+angleterre))[^b]*[ea]ngl(?!o\\W?norm).*|(.*\\W)?(northern|n\\.)\\W*ireland(\\W.*)?|.*ireland\\W+northern.*|.*irlande\\W+du\\W+nord.*|\\s*GBR\\s*|\\s*GB\\s*|\\s*826\\s*)$",
+    "iso2": "GB",
+    "iso3": "GBR",
+    "isoN": "826",
+    "name_ru": "Соединённое Королевство Великобритании и Северной Ирландии (Великобритания)",
+    "name_cs": "Spojené království Velké Británie a Severního Irska (Velká Británie)",
+    "name_zh": "大不列颠及北爱尔兰联合王国（英国）",
+    "name_en": "United Kingdom of Great Britain and Northern Ireland (the)",
+    "name_fr": "Royaume-Uni de Grande-Bretagne et d'Irlande du Nord (le)"
+  },
+  {
     "regex": "^((?!.*(bissau|[e\\xe9]quat|ecuat|pap|new|nouvelle|rovn))(.*\\W)?guin(ea|[e\\xe9]e)(\\W.*)?|\\s*GIN\\s*|\\s*GN\\s*|\\s*324\\s*)$",
     "iso2": "GN",
     "iso3": "GIN",
@@ -174,6 +185,17 @@
     "name_zh": "几内亚",
     "name_en": "Guinea",
     "name_fr": "Guinée (la)"
+  },
+  {
+    "regex": "^((?!.*(carib|arub|cura[c\\xe7]|maarten|bonaire)).*ne[dt]h?erland[^a]*|.*holl.*|(?!.*(carib|arub|cura[c\\xe7]|maarten|bonaire)).*pays.bas.*|\\s*NLD\\s*|\\s*NL\\s*|\\s*528\\s*)$",
+    "iso2": "NL",
+    "iso3": "NLD",
+    "isoN": "528",
+    "name_ru": "Нидерланды",
+    "name_cs": "Nizozemsko",
+    "name_zh": "荷兰",
+    "name_en": "Netherlands (Kingdom of the)",
+    "name_fr": "Pays-Bas (Royaume des)"
   },
   {
     "regex": "^((?!.*(cisjord|gaz)).*jord.*|\\s*JOR\\s*|\\s*JO\\s*|\\s*400\\s*)$",
@@ -231,7 +253,7 @@
     "name_fr": "Russie (la Fédération de)"
   },
   {
-    "regex": "^((?!.*(zeal|z[e\\xe9]land)).*au.+li.*|\\s*AUS\\s*|\\s*AU\\s*|\\s*036\\s*)$",
+    "regex": "^((?!.*(zeal|[sz][e\\xe9]{1,2}l[a\\xe1]nd)).*aus?z?c?h?t[ih]?([e\\xe9]{1,2})?[rl][^h\\s]{1,2}l[i\\xedj].*|\\s*AUS\\s*|\\s*AU\\s*|\\s*036\\s*)$",
     "iso2": "AU",
     "iso3": "AUS",
     "isoN": "036",
@@ -262,17 +284,6 @@
     "name_zh": "美属维尔京群岛",
     "name_en": "Virgin Islands (U.S.)",
     "name_fr": "Vierges des États-Unis (les Îles)"
-  },
-  {
-    "regex": "^((?!.*carib).*ne[dt]h?erland[^a]*|.*holl.*|(?!.*carib).*pays.bas.*|\\s*NLD\\s*|\\s*NL\\s*|\\s*528\\s*)$",
-    "iso2": "NL",
-    "iso3": "NLD",
-    "isoN": "528",
-    "name_ru": "Нидерланды",
-    "name_cs": "Nizozemsko",
-    "name_zh": "荷兰",
-    "name_en": "Netherlands (Kingdom of the)",
-    "name_fr": "Pays-Bas (Royaume des)"
   },
   {
     "regex": "^((?!.*fr)(.*\\W)?ant.rct.*|\\s*ATA\\s*|\\s*AQ\\s*|\\s*010\\s*)$",
@@ -352,6 +363,17 @@
     "name_fr": "Suisse (la)"
   },
   {
+    "regex": "^(.*(we.?s?c?h?t|wes\\W|w\\xe4\\xdf|waast|occident|ocident|okcident|ozident|otzident|osident|zach[o\\xf3]d|zahod|z[a\\xe1]pad|ponente|mendebal|gorllewin|per\\xebndim).*s[a\\xe1]h[a\\xe1]r.*|.*s[a\\xe1]h[a\\xe1]r.*(west|occident|ocident|okcident|ozident|otzident|osident|zach[o\\xf3]d|zahod|z[a\\xe1]pad|ponente|per\\xebndim|kulon).*|.*sah?a?rawi.*|\\s*ESH\\s*|\\s*EH\\s*|\\s*732\\s*)$",
+    "iso2": "EH",
+    "iso3": "ESH",
+    "isoN": "732",
+    "name_ru": "Западная Сахара*",
+    "name_cs": "Západní Sahara*",
+    "name_zh": "西撒哈拉*",
+    "name_en": "Western Sahara*",
+    "name_fr": "Sahara occidental (le)*"
+  },
+  {
     "regex": "^(.*[.deopr]{2,}.+lao.*|.*lao.+[.deopr]{2,}.*|\\s*laos?\\s*|(.*\\W)?laos(\\W.*)?|\\s*LAO\\s*|\\s*LA\\s*|\\s*418\\s*)$",
     "iso2": "LA",
     "iso3": "LAO",
@@ -383,17 +405,6 @@
     "name_zh": "哈萨克斯坦",
     "name_en": "Kazakhstan",
     "name_fr": "Kazakhstan (le)"
-  },
-  {
-    "regex": "^(.*[ow].+sah.*|.*sah.+[ow].*|\\s*ESH\\s*|\\s*EH\\s*|\\s*732\\s*)$",
-    "iso2": "EH",
-    "iso3": "ESH",
-    "isoN": "732",
-    "name_ru": "Западная Сахара*",
-    "name_cs": "Západní Sahara*",
-    "name_zh": "西撒哈拉*",
-    "name_en": "Western Sahara*",
-    "name_fr": "Sahara occidental (le)*"
   },
   {
     "regex": "^(.*a.+s.moa*|.*s.moa.+a.*|\\s*ASM\\s*|\\s*AS\\s*|\\s*016\\s*)$",
@@ -1232,7 +1243,7 @@
     "name_fr": "Guernesey"
   },
   {
-    "regex": "^(.*gui.+b.*|\\s*GNB\\s*|\\s*GW\\s*|\\s*624\\s*)$",
+    "regex": "^(.*gui.+bis.*|\\s*GNB\\s*|\\s*GW\\s*|\\s*624\\s*)$",
     "iso2": "GW",
     "iso3": "GNB",
     "isoN": "624",
@@ -1518,17 +1529,6 @@
     "name_fr": "Libye (la)"
   },
   {
-    "regex": "^(.*lie?t.*|\\s*LTU\\s*|\\s*LT\\s*|\\s*440\\s*)$",
-    "iso2": "LT",
-    "iso3": "LTU",
-    "isoN": "440",
-    "name_ru": "Литва",
-    "name_cs": "Litva",
-    "name_zh": "立陶宛",
-    "name_en": "Lithuania",
-    "name_fr": "Lituanie (la)"
-  },
-  {
     "regex": "^(.*liec.*|\\s*LIE\\s*|\\s*LI\\s*|\\s*438\\s*)$",
     "iso2": "LI",
     "iso3": "LIE",
@@ -1538,6 +1538,17 @@
     "name_zh": "列支敦士登",
     "name_en": "Liechtenstein",
     "name_fr": "Liechtenstein (le)"
+  },
+  {
+    "regex": "^(.*lit(h?u[a\\xe1\\xe0\\xe2\\xe9w]|v[a\\xe1]|w[a\\xe1]|t?au|ou?w|o[av]|iy|h\\xe1en).*|.*li(e|\\xe9)tuv.*|.*liettua.*|\\s*LTU\\s*|\\s*LT\\s*|\\s*440\\s*)$",
+    "iso2": "LT",
+    "iso3": "LTU",
+    "isoN": "440",
+    "name_ru": "Литва",
+    "name_cs": "Litva",
+    "name_zh": "立陶宛",
+    "name_en": "Lithuania",
+    "name_fr": "Lituanie (la)"
   },
   {
     "regex": "^(.*lux.*|\\s*LUX\\s*|\\s*LU\\s*|\\s*442\\s*)$",
@@ -2506,17 +2517,6 @@
     "name_zh": "图瓦卢",
     "name_en": "Tuvalu",
     "name_fr": "Tuvalu (les)"
-  },
-  {
-    "regex": "^(.*u.+king.*|.*royaume.uni.*|\\s*(u\\.?\\s?k|g\\.?\\s?b)\\.?\\s*|.*great\\s*brit.*|.*grande?.?bretagn.*|(.*\\W)?britain(\\W.*)?|(?!.*(new\\W+england|nouvelle\\W+angleterre))[^b]*[ea]ngl(?!o\\W?norm).*|(.*\\W)?(northern|n\\.)\\W*ireland(\\W.*)?|.*ireland\\W+northern.*|.*irlande\\W+du\\W+nord.*|\\s*GBR\\s*|\\s*GB\\s*|\\s*826\\s*)$",
-    "iso2": "GB",
-    "iso3": "GBR",
-    "isoN": "826",
-    "name_ru": "Соединённое Королевство Великобритании и Северной Ирландии (Великобритания)",
-    "name_cs": "Spojené království Velké Británie a Severního Irska (Velká Británie)",
-    "name_zh": "大不列颠及北爱尔兰联合王国（英国）",
-    "name_en": "United Kingdom of Great Britain and Northern Ireland (the)",
-    "name_fr": "Royaume-Uni de Grande-Bretagne et d'Irlande du Nord (le)"
   },
   {
     "regex": "^(.*u.+mir.*|.*mir.+u.*|\\s*(u\\.?\\s?a\\.?\\s?e|e\\.?\\s?a\\.?\\s?u)\\.?\\s*|\\s*ARE\\s*|\\s*AE\\s*|\\s*784\\s*)$",

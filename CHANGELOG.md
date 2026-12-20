@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.4] – 2026-12-20
+
+### Fixed
+
+- Six long country names used by the International Monetary Fund now get their own codes: *Mauritania, Islamic Republic of* gives `MRT` (before: `AUS`), *Palau, Republic of* gives `PLW` (before: `AUS`), *Nauru, Republic of* gives `NRU` (before: `AUS`), *Equatorial Guinea, Republic of* gives `GNQ` (before: `GNB`), *Liechtenstein, Principality of* gives `LIE` (before: `LTU`), and *Aruba, Kingdom of the Netherlands* gives `ABW` (before: `NLD`).
+- The regional aggregate *Sub-Saharan Africa (excluding high income)* is returned unchanged instead of giving `ESH`.
+
+### Changed
+
+- The regular expressions of Australia, Guinea-Bissau, Lithuania, the Netherlands, the United Kingdom, and Western Sahara are narrower; the other 244, and all codes and names, are the same. Every code and every English and French name still gives its own record, and the Czech name *Západní Sahara* is now recognized as well. Common spellings in other languages, e.g., *Litauen*, *Austràlia*, or *Sahara Zachodnia*, are still recognized; only a few rare ones that matched by chance, e.g., *Lithwania*, are returned unchanged.
+
 ## [1.2.2] – 2026-12-14
 
 The new example shows how to distinguish `İstanbul` from `Istanbul` with an ordered pair of rules. Regression tests cover the four initials, decomposed text, and the precedence of Guinea-Bissau over Guinea. The package still uses Python's `re` module. This release adds version-specific installation instructions and updates the comparison with the other five implementations.

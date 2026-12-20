@@ -15,8 +15,8 @@ from convertu.convertu import _default_json_path
 
 # the bundled classification: the ISO 3166-1 list (alpha-2, alpha-3, and
 # three-digit numeric codes, names in Russian, Czech, Chinese, English, and
-# French), the same file as the default dictionary of Stata's pyconvertu 1.4.4
-# and cconv 1.1.4; Kosovo has no numeric code (an empty isoN). The regular
+# French), the same file as the default dictionary of Stata's pyconvertu 1.4.6
+# and cconv 1.1.6; Kosovo has no numeric code (an empty isoN). The regular
 # expressions recognize the codes and the English and French names (FIELDS);
 # the Czech, Russian, and Chinese names are output fields only
 
@@ -119,7 +119,7 @@ def test_czech_russian_chinese_names_are_output_fields():
     names = [r["name_cs"] for r in RECORDS]            # only where a pattern
     out   = cconv(to="iso3", text=names)               # also matches them
     hits  = [(o, r["iso3"]) for o, r in zip(out, RECORDS) if o != r["name_cs"]]
-    assert len(hits) == 141 and all(o == i for o, i in hits)
+    assert len(hits) == 142 and all(o == i for o, i in hits)
     afg = RECORDS[[r["iso3"] for r in RECORDS].index("AFG")]
     assert cconv(to="name_ru", text=" Afghanistan ") == afg["name_ru"]
     assert cconv(to="name_zh", text="004") == afg["name_zh"]
@@ -957,3 +957,50 @@ def test_dotted_initials_and_ordered_matches():
     assert cconv(to="iso3", text=["Guinea-Bİssau", "Guinea", "İstanbul"]) == [
         "GNB", "GIN", "İstanbul"
     ]
+
+
+def test_long_names_get_their_own_codes():
+    names = {
+        "Mauritania, Islamic Republic of":
+            "MRT",
+        "Palau, Republic of":
+            "PLW",
+        "Nauru, Republic of":
+            "NRU",
+        "Equatorial Guinea, Republic of":
+            "GNQ",
+        "Liechtenstein, Principality of":
+            "LIE",
+        "Aruba, Kingdom of the Netherlands":
+            "ABW",
+        "Sub-Saharan Africa (excluding high income)":
+            "Sub-Saharan Africa (excluding high income)",
+        "Western Sahara":
+            "ESH",
+        "Z\u00e1padn\u00ed Sahara":
+            "ESH",
+        "Litva":
+            "LTU",
+        "Austr\u00e1lie":
+            "AUS",
+        "Utd. Kingdom":
+            "GBR",
+        "Guinea Bissau":
+            "GNB",
+        "Kingdom of the Netherlands":
+            "NLD",
+        "Saudi Arabia, Kingdom of":
+            "SAU",
+        "Litauen":
+            "LTU",
+        "Austr\u00e0lia":
+            "AUS",
+        "Sahara Zachodnia":
+            "ESH",
+        "Ukingo wa Magharibi na Ukanda wa Gaza wa Palestina":
+            "PSE",
+    }
+    assert cconv(to="iso3", text=list(names)) == list(names.values())
+    for s in list(names)[:6]:                          # one record only
+        assert sum(re.search(r["regex"], s, re.I) is not None
+                   for r in RECORDS) == 1
