@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] – 2026-12-29
+
+### Added
+
+- Five ancillary classifications in the package folder, in the format of the bundled file and read with `json_file`: `iso0639-2_all.json` (ISO 639 languages), `iso4217-2026_all.json` (ISO 4217 currencies), `isogroups-un_m49.json`, `isogroups-imf_weo.json`, and `isogroups-eu_ea.json` (country groups of the United Nations, the International Monetary Fund, and the European Union). They are in the source distribution and in the wheel.
+- Spanish and Arabic names (`name_es`, `name_ar`) in the bundled classification.
+
+### Changed
+
+- The bundled `classification.json` is the updated ISO 3166-1 list with names in seven languages: English, French, Spanish, Russian, Czech, Arabic, and Chinese. The regular expressions recognize the names in all seven languages; before, they recognized the English and French ones. The codes are unchanged, and the file lists four sources.
+- The patterns use one syntax that gives the same results in Python's `re`, in PCRE2 (R, where `perl = TRUE` is always on, and Julia), in MATLAB and GNU Octave, and in Stata: literal characters instead of `\xHH` escapes and named characters, `[0-9]` instead of `\d`, a written-out class instead of `\W`, and look-aheads.
+- The functions, their arguments, and the command-line interface are unchanged.
+
 ## [1.2.4] – 2026-12-20
 
 ### Fixed

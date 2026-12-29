@@ -14,18 +14,29 @@ from convertu import cconv, convertu, check_classification, ConvertUError
 from convertu.convertu import _default_json_path
 
 # the bundled classification: the ISO 3166-1 list (alpha-2, alpha-3, and
-# three-digit numeric codes, names in Russian, Czech, Chinese, English, and
-# French), the same file as the default dictionary of Stata's pyconvertu 1.4.6
-# and cconv 1.1.6; Kosovo has no numeric code (an empty isoN). The regular
-# expressions recognize the codes and the English and French names (FIELDS);
-# the Czech, Russian, and Chinese names are output fields only
+# three-digit numeric codes, names in English, French, Spanish, Russian,
+# Czech, Arabic, and Chinese), the same file as the default dictionary of
+# Stata's pyconvertu 1.5.0 and cconv 1.2.0; Kosovo has no numeric code (an
+# empty isoN). The regular expressions recognize the codes and the names in
+# all seven languages (FIELDS); every field is also an output field
 
-FIELDS  = ("iso2", "iso3", "isoN", "name_en", "name_fr")
-OUTPUTS = FIELDS + ("name_ru", "name_cs", "name_zh")
-KEYS    = ["regex", "iso2", "iso3", "isoN", "name_ru", "name_cs", "name_zh",
-           "name_en", "name_fr"]
+NAMES   = ("name_en", "name_fr", "name_es", "name_ru", "name_cs", "name_ar",
+           "name_zh")
+FIELDS  = ("iso2", "iso3", "isoN") + NAMES
+OUTPUTS = FIELDS
+KEYS    = ["regex", *FIELDS]
 RECORDS = cconv(dump=True)
 INPUTS  = [(r[f], r) for r in RECORDS for f in FIELDS if r[f]]
+
+# the ancillary classifications installed beside it, with their numbers of
+# records, fields, and sources; json_file= reads them like any other file
+
+FOLDER  = Path(str(_default_json_path())).parent
+OTHERS  = {"iso0639-2_all":     (487,  9, 7),
+           "iso4217-2026_all":  (182, 11, 8),
+           "isogroups-eu_ea":   ( 28, 17, 9),
+           "isogroups-imf_weo": (196, 19, 5),
+           "isogroups-un_m49":  (251, 37, 4)}
 
 # a small classification and invalid ones, keyed by the expected message,
 # shared by check_classification() and the `data` argument of cconv()
@@ -78,12 +89,12 @@ def test_bundled_classification():
     assert all(list(r) == KEYS for r in RECORDS)
     assert [r["iso3"] for r in RECORDS
             if not re.fullmatch(r"\d{3}", r["isoN"])] == ["XKX"]
-    assert len(INPUTS) == 5 * 250 - 1
+    assert len(INPUTS) == 10 * 250 - 1
     assert len({r["iso3"] for r in RECORDS}) == 250
     info = cconv(info=True)
     assert [list(d) for d in info] == [["metadata"], ["sources"]]
     assert set(OUTPUTS) <= set(info[0]["metadata"])
-    assert len(info[1]["sources"]) == 7
+    assert len(info[1]["sources"]) == 4
 
 
 def test_every_code_and_name_matches_exactly_one_entry():
@@ -112,18 +123,55 @@ def test_decomposed_input_is_matched_as_nfc(form):
            "Côte d'Ivoire (la)"
 
 
-def test_czech_russian_chinese_names_are_output_fields():
-    for f in ("name_ru", "name_zh"):                   # never recognized
-        names = [r[f] for r in RECORDS]
-        assert cconv(to="iso3", text=names) == names
-    names = [r["name_cs"] for r in RECORDS]            # only where a pattern
-    out   = cconv(to="iso3", text=names)               # also matches them
-    hits  = [(o, r["iso3"]) for o, r in zip(out, RECORDS) if o != r["name_cs"]]
-    assert len(hits) == 142 and all(o == i for o, i in hits)
+def test_names_in_all_seven_languages_are_recognized():
+    for f in NAMES:                                    # each name leads to
+        names = [r[f] for r in RECORDS]                # its own entry alone
+        assert cconv(to="iso3", text=names) == [r["iso3"] for r in RECORDS]
     afg = RECORDS[[r["iso3"] for r in RECORDS].index("AFG")]
     assert cconv(to="name_ru", text=" Afghanistan ") == afg["name_ru"]
     assert cconv(to="name_zh", text="004") == afg["name_zh"]
     assert cconv(to="name_cs", text="AF") == afg["name_cs"]
+    assert cconv(to="name_ar", text="Афганистан") == afg["name_ar"]
+    assert cconv(to="name_es", text="阿富汗") == afg["name_es"]
+    assert cconv(to="name_en", text="أفغانستان") == "Afghanistan"
+    assert cconv(to="iso2", text="Afghánistán") == "AF"
+
+
+@pytest.mark.parametrize("name", sorted(OTHERS))
+def test_ancillary_classifications(name):
+    path    = str(FOLDER / (name + ".json"))
+    records = cconv(json_file=path, dump=True)
+    info    = cconv(json_file=path, info=True)
+    keys    = list(records[0])
+    fields  = [k for k in keys if k in FIELDS]         # codes and names
+    assert (len(records), len(keys) - 1, len(info[1]["sources"])) == \
+           OTHERS[name]
+    assert keys[0] == "regex" and all(list(r) == keys for r in records)
+    assert all(type(v) is str for r in records for v in r.values())
+    assert [list(d) for d in info] == [["metadata"], ["sources"]]
+    assert set(keys[1:]) <= set(info[0]["metadata"])
+    assert set(NAMES) < set(keys) and len({r["iso3"] for r in records}) == \
+           len(records)
+    compiled = [re.compile(r["regex"], re.I) for r in records]
+    shared   = []                                      # a code of two entries
+    for i, r in enumerate(records):
+        for s in (r[f] for f in fields if r[f]):
+            hits = [j for j, p in enumerate(compiled) if p.search(s)]
+            if hits != [i]:
+                shared.append((r["iso3"], s, records[hits[0]]["iso3"]))
+    assert shared == ([("ANG", "532", "XCG")] if name.startswith("iso4217")
+                      else [])                         # a withdrawn code
+    for f in keys[1:]:
+        items = [(r[g], r[f]) for r in records for g in fields
+                 if r[g] and (r["iso3"], r[g]) != ("ANG", "532")]
+        assert cconv(json_file=path, to=f, text=[s for s, _ in items]) == \
+               [v for _, v in items]
+
+
+def test_ancillary_classifications_are_the_only_other_files():
+    found = sorted(p.name for p in FOLDER.glob("*.json"))
+    assert found == sorted(["classification.json"] +
+                           [name + ".json" for name in OTHERS])
 
 
 def test_outer_whitespace_is_ignored():

@@ -1,10 +1,10 @@
 # pyconvertu — From/to Classification Converter
 
-**pyconvertu** converts text into a target classification with a JSON mapping of regular expressions: e.g., country names in English or French and ISO 3166-1 alpha-2, alpha-3, or numeric codes into any of these or into the names in Czech, Russian, or Chinese. It can also return the mapping and its metadata, validate a classification, and write a classification of your own to a JSON file. The package is imported as `convertu` and has a command-line interface, `cconv`.
+**pyconvertu** converts text into a target classification with a JSON mapping of regular expressions: e.g., country names in English, French, Spanish, Russian, Czech, Arabic, or Chinese and ISO 3166-1 alpha-2, alpha-3, or numeric codes into any of these names or codes. It can also return the mapping and its metadata, validate a classification, and write a classification of your own to a JSON file. The package is imported as `convertu` and has a command-line interface, `cconv`.
 
 Every input is matched in Unicode normalization form C (NFC) and without leading or trailing whitespace; the first record whose regular expression matches wins, and an input that matches nothing is returned unchanged (see [How Matching Works](#how-matching-works) and [Limitations](#limitations)).
 
-Version 1.2.4 of pyconvertu corresponds to version 1.2.4 of the R package [rconvertu](https://github.com/econcz/rconvertu), version 1.0.4 of the Julia package `ConvertU.jl`, version 1.1.4 of the MATLAB package `mconvertu`, and Stata's [`pyconvertu`](https://github.com/econcz/stata-pyconvertu) 1.4.6 and [`cconv`](https://github.com/econcz/stata-cconv) 1.1.6: all six share the bundled classification and give the same results on its codes and English and French names (see [Correspondence with Other Versions](#correspondence-with-other-versions)). Changes between versions are listed in [CHANGELOG.md](https://github.com/econcz/pyconvertu/blob/main/CHANGELOG.md).
+Version 1.3.0 of pyconvertu corresponds to version 1.3.0 of the R package [rconvertu](https://github.com/econcz/rconvertu), version 1.1.0 of the Julia package `ConvertU.jl`, version 1.2.0 of the MATLAB package `mconvertu`, and Stata's [`pyconvertu`](https://github.com/econcz/stata-pyconvertu) 1.5.0 and [`cconv`](https://github.com/econcz/stata-cconv) 1.2.0: all six share the bundled classifications and give the same results on their codes and on their names in seven languages (see [Correspondence with Other Versions](#correspondence-with-other-versions)). Changes between versions are listed in [CHANGELOG.md](https://github.com/econcz/pyconvertu/blob/main/CHANGELOG.md).
 
 ## Contents
 
@@ -13,7 +13,7 @@ Version 1.2.4 of pyconvertu corresponds to version 1.2.4 of the R package [rconv
 - [How Matching Works](#how-matching-works): [In Plain Terms](#in-plain-terms), [The Bundled Classification](#the-bundled-classification), [The Classification Format](#the-classification-format)
 - [Examples](#examples):
   [1. Names and Codes](#1-names-and-codes-to-iso-3166-1-codes),
-  [2. Czech, Russian, and Chinese Names](#2-czech-russian-and-chinese-names),
+  [2. Names in Seven Languages](#2-names-in-seven-languages),
   [3. Accents, Padding, and Unmatched Text](#3-accents-padding-and-unmatched-text),
   [4. Metadata and Records](#4-metadata-and-records-info-and-dump),
   [5. A Classification of Your Own](#5-a-classification-of-your-own-data),
@@ -24,17 +24,17 @@ Version 1.2.4 of pyconvertu corresponds to version 1.2.4 of the R package [rconv
 - [Warnings and Troubleshooting](#warnings-and-troubleshooting)
 - [Limitations](#limitations)
 - [Correspondence with Other Versions](#correspondence-with-other-versions)
-- [What's New in 1.2.4](#whats-new-in-124)
+- [What's New in 1.3.0](#whats-new-in-130)
 - [Citing](#citing)
 - [Acknowledgments](#acknowledgments) · [License](#license)
 
 ## Installation
 
 ```bash
-python -m pip install git+https://github.com/econcz/pyconvertu.git@v1.2.4
+python -m pip install git+https://github.com/econcz/pyconvertu.git@v1.3.0
 ```
 
-Alternatively, run `conda install -c ilyabolotov pyconvertu=1.2.4`. The version on PyPI may differ from this GitHub release.
+Alternatively, run `conda install -c ilyabolotov pyconvertu=1.3.0`. The version on PyPI may differ from this GitHub release.
 
 The package requires Python ≥ 3.10 and has no dependencies; the examples below were run with Python 3.12. It installs the module `convertu` and the command `cconv`.
 
@@ -83,9 +83,9 @@ When reading the output, look first at:
 
 Three properties matter most in practice:
 
-- **The order of the records matters.** The first matching record wins, so a broad pattern placed early takes the inputs of the records after it. In the bundled classification, every code and English or French name matches exactly one record, also decomposed and padded.
+- **The order of the records matters.** The first matching record wins, so a broad pattern placed early takes the inputs of the records after it. In the bundled classification, every code and every name in the seven languages matches exactly one record, also decomposed and padded.
 - **Unmatched text passes through.** The output can mix converted values and unconverted inputs; compare it with the values of the field (e.g., from `dump`) to find the inputs that were not converted ([Example 3](#3-accents-padding-and-unmatched-text)).
-- **The patterns are Python `re` patterns** in every version: R and Julia run them with PCRE, Stata's `cconv` with ICU, and MATLAB after a translation. A classification meant for all versions should use the portable subset described in [The Classification Format](#the-classification-format).
+- **The patterns are Python `re` patterns** in every version: R and Julia run them with PCRE2 (rconvertu always sets `perl = TRUE`, so nothing has to be switched on), Stata's `cconv` with ICU, and MATLAB after a translation. A classification meant for all versions should use the portable subset described in [The Classification Format](#the-classification-format).
 
 ### The Bundled Classification
 
@@ -98,11 +98,11 @@ Three properties matter most in practice:
 | `isoN` | numeric code, three digits as text, e.g., `"004"` (empty for Kosovo) | yes |
 | `name_en` | English short name, e.g., `"Afghanistan"` | yes |
 | `name_fr` | French short name, e.g., `"Afghanistan (l')"` | yes |
-| `name_cs` | Czech short name, e.g., `"Afghánistán"` | only where a pattern also matches the Czech spelling |
-| `name_ru` | Russian short name, e.g., `"Афганистан"` | no |
-| `name_zh` | Chinese short name, e.g., `"阿富汗"` | no |
+| `name_es` | Spanish short name, e.g., `"Afganistán"` | yes |
+| `name_ru`, `name_cs` | Russian and Czech short names, e.g., `"Афганистан"` and `"Afghánistán"` | yes |
+| `name_ar`, `name_zh` | Arabic and Chinese short names, e.g., `"أفغانستان"` and `"阿富汗"` | yes |
 
-The regular expressions take the English and French names (with common variants such as *Ivory Coast*, *Burma*, or *Holland*) and the three codes. The Czech, Russian, and Chinese names are output fields: a Russian or Chinese name is returned unchanged, and a Czech name is matched only where a pattern also matches its spelling (142 of 250, each to its own record, e.g., *Japonsko* through the pattern for *Japon*). The metadata describe the fields, and the seven sources are listed by `info` ([Example 4](#4-metadata-and-records-info-and-dump)).
+The regular expressions take the three codes and the names in all seven languages: English, French, Spanish, Russian, Czech, Arabic, and Chinese (with common variants such as *Ivory Coast*, *Burma*, or *Holland*). Every name field is thus recognized as input and available as output. The metadata describe the fields, and the four sources are listed by `info` ([Example 4](#4-metadata-and-records-info-and-dump)). Five ancillary classifications in the same format are in the same folder and are read with `json_file`: `iso0639-2_all.json` (ISO 639 languages, 487 records), `iso4217-2026_all.json` (ISO 4217 currencies, 182), `isogroups-un_m49.json` (regions of the United Nations M49 standard, 251), `isogroups-imf_weo.json` (country groups of the International Monetary Fund, 196), and `isogroups-eu_ea.json` (European Union and euro area, 28). Their codes and their names in the seven languages are recognized in the same way; `importlib.resources.files("convertu").joinpath("iso4217-2026_all.json")` gives the path of one.
 
 ### The Classification Format
 
@@ -135,13 +135,13 @@ A classification is a JSON array of records, each with a `regex` and any other f
 - **Records.** Only `regex` has a meaning; the other fields are the classifications to convert into. A record without the field `to` is skipped for that conversion.
 - **Metadata and sources.** Exactly one of each; `check_classification()` checks the structure ([Example 7](#7-validating-a-classification-check_classification)), and `cconv(data=...)` applies the same checks. A record cannot have a `metadata` or `sources` key: in the list layout, such an element is the wrapper, and in the dictionary layout, such a record is rejected.
 - **Files.** A classification file is UTF-8 text: a file that is not valid UTF-8 raises `ConvertUError`, and so does a file with `NaN`, `Infinity`, or `-Infinity`, which are not JSON. A key repeated in a record keeps its last value.
-- **Portable patterns.** For a file that works as alike as possible in all versions, write word boundaries as `(.*\W)?x(\W.*)?` rather than `\b`, and accented letters as `\xe9` escapes rather than `\u00e9` (PCRE has no `\u`) or a literal `é`, as in the bundled file; a named character such as `\N{LATIN SMALL LETTER E WITH ACUTE}` works in every version for Latin, Greek, and Cyrillic letters and for punctuation, currency, and letterlike symbols. Even this subset leaves differences: the engines disagree on whether some characters are word characters (`\w`), e.g., a lone combining accent (U+0301) or `²`, and on special case folds (ICU matches `ß` with `ss`), so test unusual input in each version you use.
+- **Portable patterns.** For a file that works alike in all versions, write the characters themselves (a literal `é`, `č`, `я`, or `中`) rather than `\xe9`, `\u00e9`, or `\N{...}` escapes (PCRE has no `\u`), `[0-9]` rather than `\d`, and a written-out class such as `[^a-z0-9_À-ɏͰ-ӿḀ-ỿ]` rather than `\W` or `\b`, as in the bundled files; look-aheads such as `(?!...)` work in every version (in R through PCRE2, which rconvertu always uses), and the bundled patterns stay within 2,045 bytes. Even this subset leaves differences: the engines disagree on special case folds (ICU matches `ß` with `ss` and the ligature U+FB06 with `st`), so test unusual input in each version you use.
 
 `cconv(data=..., json_file=...)` writes the file as `json.dumps(..., ensure_ascii=False, indent=2)` formats it (UTF-8, LF line breaks), which escapes quotes and backslashes itself, so a regular expression needs no extra escaping ([Example 6](#6-writing-and-reading-a-classification-file-json_file)). Elements that are not objects (dictionaries) are left out of the file. Only the built-in JSON types can be written: `dict`, `list` (a `tuple` is written as a list), `str`, `int`, `float`, `bool`, and `None`, with their subclasses (e.g., `numpy.float64`). The complete text is built first, so a value that cannot be written as JSON (e.g., a set, a NumPy number such as `numpy.int64`, `NaN`, `Infinity`, or a complex number) raises `ConvertUError` before anything is written. The text is then written to a temporary file in the same folder (`.<name>.<random>.tmp`), which is renamed over the destination (`os.replace()`), so a failed write (e.g., on a full disk) leaves an existing file unchanged and no temporary file behind. A symbolic link is written through (the file it points to is replaced, and the link stays a link). It is followed one link at a time, up to 40 links, with its text as written: an absolute text replaces the path, a relative one is joined to the folder of the link, and `..` and a final `/` are left for the operating system to resolve. So a link that the operating system cannot follow (e.g., `absent/../victim` with no folder `absent`, or `victim/` with `victim` a file) is refused and changes nothing, as is a destination with a final `/`. An existing file that cannot be written (e.g., mode 444) is refused; the folder must be writable, since the temporary file is created there; and an existing file keeps its permission bits. A path in a folder whose real path is under `/dev/` or `/proc/` (e.g., `/dev/stdout`, `/dev/fd/1`, or `/proc/self/fd/1`), given or reached through a link, is not followed further and is written directly, with no temporary file and no rename, so the standard output can be written also when it goes to a file (the file is written in place, not replaced); a device or a named pipe elsewhere, which cannot be replaced, is written directly as well. `/dev/../<folder>/<file>` is in `<folder>`, not in `/dev/`, and is written through a temporary file like any other file.
 
 ## Examples
 
-Each example below is self-contained; the output shown was produced by running it with pyconvertu 1.2.4 (Python 3.12, macOS arm64). The same examples, with the same results, are in the READMEs of rconvertu, ConvertU.jl, and mconvertu and, as Stata commands, in the help files of `pyconvertu` and `cconv`.
+Each example below is self-contained; the output shown was produced by running it with pyconvertu 1.3.0 (Python 3.12, macOS arm64). The same examples, with the same results, are in the READMEs of rconvertu, ConvertU.jl, and mconvertu and, as Stata commands, in the help files of `pyconvertu` and `cconv`.
 
 ### 1. Names and Codes to ISO 3166-1 Codes
 
@@ -169,9 +169,9 @@ Output:
 
 The numeric codes are text with three digits (`"004"`, not `4`). Kosovo has no ISO 3166-1 numeric code, so its `isoN` is empty, and its English name carries the footnote mark of the metadata (`* (Footnotes)`). *Atlantis* matches no record and is returned unchanged.
 
-### 2. Czech, Russian, and Chinese Names
+### 2. Names in Seven Languages
 
-The names in Czech, Russian, and Chinese are output fields: any recognized input converts into them, but they are recognized as input only where a pattern also matches their spelling (e.g., *Japonsko* through the pattern for *Japon*).
+The names in English, French, Spanish, Russian, Czech, Arabic, and Chinese are output fields, and the regular expressions recognize all of them as input, so a name in one language converts into any other language or into a code.
 
 ```python
 from convertu import cconv
@@ -184,8 +184,8 @@ print(cconv(to="name_cs", text=text))
 print(cconv(to="name_ru", text=text))
 print(cconv(to="name_zh", text=text))
 
-# Czech, Russian, and Chinese names as input
-print(cconv(to="iso3", text=["Německo", "Германия", "德国", "Japonsko"]))
+# Spanish, Russian, Czech, Chinese, and Arabic names as input
+print(cconv(to="iso3", text=["Alemania", "Китай", "Japonsko", "法国", "مصر"]))
 ```
 
 Output:
@@ -194,10 +194,10 @@ Output:
 ['Německo', 'Čína', 'Spojené státy americké']
 ['Германия', 'Китай', 'Соединённые Штаты Америки']
 ['德国', '中华人民共和国', '美利坚合众国（美国）']
-['Německo', 'Германия', '德国', 'JPN']
+['DEU', 'CHN', 'JPN', 'FRA', 'EGY']
 ```
 
-*Japonsko* is matched because it begins like the French *Japon*; *Německo*, *Германия*, and *德国* are returned unchanged.
+*Alemania*, *Китай*, *Japonsko*, *法国*, and *مصر* are Germany, China, Japan, France, and Egypt in Spanish, Russian, Czech, Chinese, and Arabic. A name in another language, e.g., *Deutschland*, is returned unchanged.
 
 ### 3. Accents, Padding, and Unmatched Text
 
@@ -247,10 +247,10 @@ print({k: v for k, v in afg.items() if k != "regex"})
 Output:
 
 ```text
-['* (Footnotes)', 'iso2', 'iso3', 'isoN', 'name_cs', 'name_en', 'name_fr', 'name_ru', 'name_zh']
-7
+['* (Footnotes)', 'iso2', 'iso3', 'isoN', 'name_ar', 'name_cs', 'name_en', 'name_es', 'name_fr', 'name_ru', 'name_zh']
+4
 250
-{'iso2': 'AF', 'iso3': 'AFG', 'isoN': '004', 'name_ru': 'Афганистан', 'name_cs': 'Afghánistán', 'name_zh': '阿富汗', 'name_en': 'Afghanistan', 'name_fr': "Afghanistan (l')"}
+{'iso2': 'AF', 'iso3': 'AFG', 'isoN': '004', 'name_en': 'Afghanistan', 'name_fr': "Afghanistan (l')", 'name_es': 'Afganistán', 'name_ru': 'Афганистан', 'name_cs': 'Afghánistán', 'name_ar': 'أفغانستان', 'name_zh': '阿富汗'}
 ```
 
 ### 5. A Classification of Your Own: `data`
@@ -428,7 +428,7 @@ Convert text into a target classification, or return the metadata or the records
 A classification supplied directly, in either shape that `check_classification()` accepts and checked with its rules: the layout of a classification file (records, one `metadata`, and one `sources` entry) or a dictionary with the keys `records`, `metadata`, and `sources` (a single string in `sources` becomes a list). A record cannot have a `metadata` or `sources` key, and elements that are not objects (dictionaries) are ignored. Without `json_file`, it is used for the conversion; with `json_file`, it is written to that file in the layout of a classification file, without the elements that are not objects, and the path of the file is returned. Only the built-in JSON types can be written ([The Classification Format](#the-classification-format)): a value of another type (e.g., a NumPy number such as `numpy.int64`), `NaN`, `Infinity`, or a complex number raises `ConvertUError` before anything is written. The file is written through a temporary file in the same folder, which is then renamed over it, so a failed write leaves an existing file unchanged; a symbolic link is written through, a read-only file is refused, and an existing file keeps its permission bits.
 
 `json_file` : *str*, optional<br>
-Path of a classification JSON file in UTF-8 (a leading `~` is the home folder); the bundled `classification.json` by default. Read when `data` is not supplied; a key repeated in a record keeps its last value, and `NaN`, `Infinity`, and `-Infinity`, which are not JSON, raise `ConvertUError`.
+Path of a classification JSON file in UTF-8 (a leading `~` is the home folder); the bundled `classification.json` by default (five ancillary classifications are in the same folder, see [The Bundled Classification](#the-bundled-classification)). Read when `data` is not supplied; a key repeated in a record keeps its last value, and `NaN`, `Infinity`, and `-Infinity`, which are not JSON, raise `ConvertUError`.
 
 `info` : *bool*, default = *False*<br>
 Return the `metadata` and `sources` entries. No conversion. `True`, `False`, `1`, and `0` are accepted.
@@ -562,14 +562,14 @@ The command `cconv` prints no traceback: an error ends it with one line on the s
 
 - **Patterns, not a dictionary.** The conversion is as good as the regular expressions: a misspelling or a variant they do not cover is returned unchanged, and an ambiguous name goes to the record that takes it (*Korea* gives `KOR`, *Congo* gives `COG`). There is no fuzzy matching and no transliteration (*Chekhiya* is returned unchanged).
 - **Current countries only.** The bundled classification is the current ISO 3166-1 list. Names of former countries are returned unchanged (*Czechoslovakia*, *Yugoslavia*, *USSR*) or matched to a current country where a pattern takes them (*East Germany* gives `DEU`); check historical data before converting it.
-- **Output-only names.** Czech, Russian, and Chinese names are not recognized as input, except Czech names that a pattern also matches ([Example 2](#2-czech-russian-and-chinese-names)).
+- **Seven languages.** Names are recognized in English, French, Spanish, Russian, Czech, Arabic, and Chinese ([Example 2](#2-names-in-seven-languages)); a name in another language is returned unchanged unless a pattern takes its spelling (*Litauen* gives `LTU`, *Deutschland* is returned unchanged).
 - **Normalization.** Only NFC and outer whitespace are normalized; inner whitespace, punctuation, and compatibility forms (e.g., full-width letters) are left to the patterns.
 - **Replaced, not rewritten.** `cconv(data=..., json_file=...)` replaces an existing file with a new one and keeps only its permission bits: a hard link to the old file keeps the old text, and the owner, access-control lists, and extended attributes are those of a new file written by the user.
-- **Regular-expression dialects.** The same pattern can behave differently in Python's `re`, PCRE (R, Julia), ICU (Stata's `cconv`), and MATLAB's `regexp`, e.g., `\b`, `\u` escapes, word characters, or special case folds; the portable subset of [The Classification Format](#the-classification-format) avoids most of these differences.
+- **Regular-expression dialects.** The same pattern can behave differently in Python's `re`, PCRE2 (R, Julia), ICU (Stata's `cconv`), and MATLAB's `regexp`, e.g., `\b`, `\u` escapes, word characters, or special case folds; the portable subset of [The Classification Format](#the-classification-format) avoids most of these differences.
 
 ## Correspondence with Other Versions
 
-| Feature | Python (pyconvertu 1.2.4) | R (rconvertu 1.2.4) | Julia (ConvertU.jl 1.0.4) | MATLAB (mconvertu 1.1.4) | Stata (`pyconvertu` 1.4.6 / `cconv` 1.1.6) |
+| Feature | Python (pyconvertu 1.3.0) | R (rconvertu 1.3.0) | Julia (ConvertU.jl 1.1.0) | MATLAB (mconvertu 1.2.0) | Stata (`pyconvertu` 1.5.0 / `cconv` 1.2.0) |
 |---|---|---|---|---|---|
 | convert | `cconv(to=, text=)` | `cconv(to =, text =)` | `cconv(to =, text =)` | `convertu.cconv('to', …, 'text', …)` | `pyconvertu var, to() generate()` / `replace` / `print` (`cconv` alike) |
 | metadata and sources | `info=True` | `info = TRUE` | `info = true` | `'info', true` | `__info` |
@@ -578,19 +578,19 @@ The command `cconv` prints no traceback: an error ends it with one line on the s
 | write a classification | `data` + `json_file` | `data` + `json_file` | `data` + `json_file` | `'data'` + `'json_file'` | `pyconvertu __dump, to()` (from data in memory; `cconv __dump` only displays the records) |
 | validate | `check_classification()` | `check_classification()` | `check_classification()` | `convertu.check_classification()` | — |
 | errors | `ConvertUError` | `convertuError` (condition) | `ConvertUError` | `convertu:error` | Stata errors (e.g., 198, 7102) |
-| regex engine | Python `re` | PCRE (`(*UCP)`) | PCRE2 | MATLAB `regexp` (translated) | Python `re` / ICU |
+| regex engine | Python `re` | PCRE2 (`perl = TRUE`, always on) | PCRE2 | MATLAB `regexp` (translated) | Python `re` / ICU |
 
-All versions match the NFC form of the input without outer whitespace, case-insensitively, and without a multiline flag; they take the first matching record (a zero-width match counts) and return unmatched text unchanged. They give the same results on every code and English and French name of the bundled classification, converted into each of the eight fields, in NFC, NFD, and padded form, and on unmatched text; other inputs and classifications can meet the dialect differences listed under Limitations. The currency and language classifications shipped with Stata's `pyconvertu` (`iso4217-2026_all.json` and `iso0639-2_all.json`) can be read by every version with `json_file`. The Python, R, Julia, and MATLAB versions also share the rules for `data` (those of `check_classification()`, with the same messages up to the name of the type), for files (UTF-8 only; `NaN` and `Infinity`, which are not JSON, are refused when reading and writing; a key repeated in a record keeps its last value; elements that are not objects are left out of a written file; a failed write leaves an existing file unchanged), for `to` (a non-empty string), and for missing values in `text` (kept), and their writers reproduce the bundled classification files byte for byte. In Stata, an empty string is the missing value of a string variable, and both commands leave it unchanged. They differ in how numbers are kept: pyconvertu and mconvertu return a field value as stored (a JSON number as a number), rconvertu and ConvertU.jl as text, and the writers may spell the same number differently (e.g., `1e-08` in Python, `1.0e-8` in Julia).
+All versions match the NFC form of the input without outer whitespace, case-insensitively, and without a multiline flag; they take the first matching record (a zero-width match counts) and return unmatched text unchanged. They give the same results on every code and every name in the seven languages of the bundled classification and of the five ancillary ones, converted into each of their fields, in NFC, NFD, and padded form, and on unmatched text; other inputs and classifications can meet the dialect differences listed under Limitations. The five ancillary classifications (languages, currencies, and three sets of country groups) are shipped with every version and are read with `json_file`. The Python, R, Julia, and MATLAB versions also share the rules for `data` (those of `check_classification()`, with the same messages up to the name of the type), for files (UTF-8 only; `NaN` and `Infinity`, which are not JSON, are refused when reading and writing; a key repeated in a record keeps its last value; elements that are not objects are left out of a written file; a failed write leaves an existing file unchanged), for `to` (a non-empty string), and for missing values in `text` (kept), and their writers reproduce the bundled classification files byte for byte. In Stata, an empty string is the missing value of a string variable, and both commands leave it unchanged. They differ in how numbers are kept: pyconvertu and mconvertu return a field value as stored (a JSON number as a number), rconvertu and ConvertU.jl as text, and the writers may spell the same number differently (e.g., `1e-08` in Python, `1.0e-8` in Julia).
 
-## What's New in 1.2.4
+## What's New in 1.3.0
 
-Six long country names used by the International Monetary Fund now get their own codes: *Mauritania, Islamic Republic of* gives `MRT` (before: `AUS`), *Palau, Republic of* gives `PLW` (before: `AUS`), *Nauru, Republic of* gives `NRU` (before: `AUS`), *Equatorial Guinea, Republic of* gives `GNQ` (before: `GNB`), *Liechtenstein, Principality of* gives `LIE` (before: `LTU`), and *Aruba, Kingdom of the Netherlands* gives `ABW` (before: `NLD`). The regional aggregate *Sub-Saharan Africa (excluding high income)* is returned unchanged instead of giving `ESH`.
+The bundled classification is the updated ISO 3166-1 list with names in seven languages: English, French, Spanish, Russian, Czech, Arabic, and Chinese. Spanish (`name_es`) and Arabic (`name_ar`) are new fields, and the regular expressions now recognize the names in all seven languages, not only the English and French ones: *Alemania*, *Германия*, *Německo*, *ألمانيا*, and *德国* all give `DEU`. The codes are the same, and every English and French name of version 1.2.4 still gives its own record. Some names follow the current sources (e.g., *Česko* is the Czech name of Czechia), and the file lists four sources.
 
-The regular expressions of Australia, Guinea-Bissau, Lithuania, the Netherlands, the United Kingdom, and Western Sahara are narrower; the other 244, and all codes and names, are the same. Every code and every English and French name still gives its own record, and the Czech name *Západní Sahara* is now recognized as well. Common spellings in other languages, e.g., *Litauen*, *Austràlia*, or *Sahara Zachodnia*, are still recognized; only a few rare ones that matched by chance, e.g., *Lithwania*, are returned unchanged.
+The patterns use one syntax for all versions: literal characters instead of escapes, `[0-9]`, a written-out class instead of `\W`, and look-aheads that keep names of rivers, gulfs, lakes, and cities from matching (*Niger River* and *Mexico City* are returned unchanged). They give the same results in Python's `re`, in PCRE2 (R, where `perl = TRUE` is always on, and Julia), in MATLAB and GNU Octave, and in Stata. Five ancillary classifications in the same format are shipped with the package: languages (ISO 639), currencies (ISO 4217), and the country groups of the United Nations (M49), the International Monetary Fund, and the European Union; read them with `json_file`. The functions, their arguments, and the command-line interface are unchanged.
 
-### Changes in 1.2.2
+### Changes in 1.2.4 and 1.2.2
 
-The new example shows how to distinguish `İstanbul` from `Istanbul` with an ordered pair of rules. Regression tests cover the four initials, decomposed text, and the precedence of Guinea-Bissau over Guinea. The package still uses Python's `re` module. This release adds version-specific installation instructions and updates the comparison with the other five implementations.
+Version 1.2.4 gave six long country names used by the International Monetary Fund their own codes (e.g., *Mauritania, Islamic Republic of* gives `MRT`), returned the regional aggregate *Sub-Saharan Africa (excluding high income)* unchanged, and narrowed the regular expressions of six countries. Version 1.2.2 added the example that distinguishes `İstanbul` from `Istanbul` with an ordered pair of rules, regression tests, and version-specific installation instructions.
 
 ### Changes in 1.2.0
 
@@ -607,20 +607,20 @@ Version 1.2.0 brings `cconv()` in line with Stata's `pyconvertu` 1.4.2 and `ccon
 
 If you use pyconvertu in your work, please cite the version of the package you used:
 
-pyconvertu, version 1.2.4: From/to Classification Converter [Python package]. [https://github.com/econcz/pyconvertu](https://github.com/econcz/pyconvertu)
+pyconvertu, version 1.3.0: From/to Classification Converter [Python package]. [https://github.com/econcz/pyconvertu](https://github.com/econcz/pyconvertu)
 
 ```bibtex
 @manual{pyconvertu,
   title   = {pyconvertu: From/to Classification Converter},
   author  = {Bolotov, I.},
-  note    = {Python package version 1.2.4},
+  note    = {Python package version 1.3.0},
   url     = {https://github.com/econcz/pyconvertu}
 }
 ```
 
 ## Acknowledgments
 
-The preparation of version 1.2.0 — code changes, tests, and documentation — was assisted by Claude (Anthropic), an AI assistant.
+The preparation of versions 1.2.0 and 1.3.0 — code changes, tests, and documentation — was assisted by Claude (Anthropic), an AI assistant.
 
 OpenAI ChatGPT assisted with testing, cross-language comparisons, and documentation for version 1.2.2.
 

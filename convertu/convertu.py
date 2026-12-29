@@ -17,8 +17,8 @@ from   .errors   import ConvertUError
 def _default_json_path() -> str:
     """
     Return the path of the bundled `classification.json`: the ISO 3166-1
-    list of countries and territories, the default classification of all
-    versions.
+    list of countries and territories, the default of all versions. Five
+    ancillary classifications are in the same folder.
     """
     return str(resources.files("convertu").joinpath("classification.json"))
 
@@ -327,10 +327,10 @@ def cconv(
 
     json_file : str, optional
         Path of a classification JSON file in UTF-8 (a leading `~` is the
-        home folder); the bundled `classification.json` by default. Read
-        when `data` is not supplied; a key repeated in a record keeps its
-        last value, and `NaN`, `Infinity`, and `-Infinity`, which are not
-        JSON, are refused.
+        home folder); the bundled `classification.json` by default (five
+        ancillary files are beside it). Read when `data` is not supplied;
+        a key repeated in a record keeps its last value, and `NaN`,
+        `Infinity`, and `-Infinity`, which are not JSON, are refused.
 
     info : bool, default = False
         Return the `metadata` and `sources` entries. No conversion. True,
