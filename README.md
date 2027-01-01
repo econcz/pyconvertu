@@ -31,10 +31,10 @@ Version 1.3.0 of pyconvertu corresponds to version 1.3.0 of the R package [rconv
 ## Installation
 
 ```bash
-python -m pip install git+https://github.com/econcz/pyconvertu.git@v1.3.0
+pip install pyconvertu
 ```
 
-Alternatively, run `conda install -c ilyabolotov pyconvertu=1.3.0`. The version on PyPI may differ from this GitHub release.
+Alternatively, run `conda install -c ilyabolotov -c conda-forge pyconvertu`.
 
 The package requires Python ≥ 3.10 and has no dependencies; the examples below were run with Python 3.12. It installs the module `convertu` and the command `cconv`.
 
